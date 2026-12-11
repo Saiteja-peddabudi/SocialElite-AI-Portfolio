@@ -1,0 +1,33 @@
+# Credentials and local settings
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.p12
+*.pfx
+wrangler.jsonc
+wrangler.toml
+wrangler.json
+
+# Dependencies and generated files
+node_modules/
+.wrangler/
+dist/
+dist-*/
+coverage/
+*.log
+
+# Private data and backups
+*.zip
+*.sqlite*
+*.db
+backups/
+*backup*/
+private/
+*.jpg
+*.jpeg
+*.mp4
+*.png
