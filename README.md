@@ -60,4 +60,12 @@ The reference is **not a standalone production deployment**. Exact original OAut
 
 ## Security and licensing
 
-Review [SECURITY.md](SECURITY.md) before sharing. The repository is a portfolio candidate, not a security-certified product. Upstream template portions are attributed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). A license for the project's own contributions has not been selected; do not represent the entire repository as MIT licensed.
+Review [SECURITY.md](SECURITY.md) before sharing. This repository is a portfolio showcase, not a security-certified product or production-ready deployment.
+
+### Copyright and permitted use
+
+All rights reserved in the original SocialElite AI contributions, to the extent that copyright or other applicable rights subsist and are held by the respective rights holders. No general open-source license is granted for those contributions. The repository is intended for portfolio viewing and technical evaluation. Any permissions available under applicable law or GitHub's Terms of Service (including viewing and forking a public repository through GitHub) remain unaffected. Other reuse of protected original contributions requires permission from the relevant rights holder.
+
+Third-party material remains subject to its original license. Cloudflare template portions are attributed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), with the upstream MIT notice preserved in [LICENSES/Cloudflare-MIT.txt](LICENSES/Cloudflare-MIT.txt). This reservation of rights does not restrict permissions already granted under that license. The entire repository is not MIT-licensed. The exact upstream template revision has not been recovered; verify the applicable notices before public redistribution.
+
+This is an independent portfolio project, not an official product of OpenAI, Meta, GitHub or Cloudflare.
