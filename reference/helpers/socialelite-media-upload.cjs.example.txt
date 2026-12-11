@@ -1,0 +1,30 @@
+// Reference only; not executable. Review and configure independently.
+// Owner-only upload using the already authorized local Wrangler CLI. No API key required.
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),readline=require('node:readline/promises'),{spawnSync}=require('node:child_process');
+const base='https://mcp.example.invalid';const bucket='replace-with-new-private-media-bucket';
+(async()=>{
+ const config=JSON.parse(fs.readFileSync('wrangler.jsonc','utf8'));
+ if(config.name!=='socialelite-demo-mcp'||!config.r2_buckets?.some(x=>x.binding==='MEDIA_BUCKET'&&x.bucket_name===bucket))throw Error('Run in the upgraded SocialElite MCP project folder.');
+ const cli=path.resolve('node_modules/wrangler/bin/wrangler.js');if(!fs.existsSync(cli))throw Error('Local Wrangler not found.');
+ const rl=readline.createInterface({input:process.stdin,output:process.stdout});let file;
+ try{
+  file=process.argv[2]||await rl.question('Enter or drag your JPG/MP4 file path here: ');file=file.trim().replace(/^"|"$/g,'');file=path.resolve(file);const stat=fs.statSync(file);
+  if(!stat.isFile())throw Error('Choose a file, not a folder.');
+  const ext=path.extname(file).toLowerCase(),photo=ext==='.jpg'||ext==='.jpeg';if(!photo&&ext!=='.mp4')throw Error('Use JPEG or MP4 only.');
+  if(stat.size<=0||stat.size>(photo?8:90)*1024*1024)throw Error('Package limit: JPEG 8 MiB, MP4 90 MiB.');
+  const head=Buffer.alloc(12),fd=fs.openSync(file,'r');let n;try{n=fs.readSync(fd,head,0,head.length,0);}finally{fs.closeSync(fd);}
+  if(photo?!(n>=3&&head[0]===255&&head[1]===216&&head[2]===255):!(n>=8&&head.toString('ascii',4,8)==='ftyp'))throw Error('File header does not look like a JPEG or MP4.');
+  console.log('File: '+file+'\nSize: '+stat.size+' bytes\nThe individual media URL will be PUBLIC to anyone who knows it. Never upload confidential content. This does not post to Instagram.');
+  if(await rl.question('Type UPLOAD to approve media hosting: ')!=='UPLOAD'){console.log('Cancelled.');return;}
+  const hash=crypto.createHash('sha256');for await(const chunk of fs.createReadStream(file))hash.update(chunk);const sha=hash.digest('hex');
+  const key=crypto.randomBytes(16).toString('hex')+'-'+sha+(photo?'.jpg':'.mp4');const type=photo?'image/jpeg':'video/mp4';
+  const check=fs.statSync(file);if(check.size!==stat.size||check.mtimeMs!==stat.mtimeMs)throw Error('File changed while reading.');
+  const r=spawnSync(process.execPath,[cli,'r2','object','put',bucket+'/'+key,'--file',file,'--content-type',type,'--storage-class','Standard','--remote'],{stdio:'inherit'});
+  if(r.error||r.status!==0)throw Error('Wrangler upload not confirmed; check R2 dashboard before retrying.');
+  const url=base+'/media/'+key;console.log('Uploaded media URL (share only if intended for publication):\n'+url);
+  const after=fs.statSync(file);if(after.size!==stat.size||after.mtimeMs!==stat.mtimeMs)throw Error('File changed during upload; do not use this URL.');
+  const res=await fetch(url,{method:'HEAD',redirect:'error',signal:AbortSignal.timeout(15000)});
+  if(!res.ok||Number(res.headers.get('content-length'))!==stat.size||res.headers.get('content-type')!==type)throw Error('Upload may exist, but public serving not verified. Do not schedule this URL yet.');
+  console.log('SUCCESS: Hosted media verified (HEAD). Copy only the URL to ChatGPT; not the local path.');
+ }finally{rl.close();}
+})().catch(e=>{console.error('STOPPED: '+e.message);process.exitCode=1;});

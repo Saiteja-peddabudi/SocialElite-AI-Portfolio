@@ -1,0 +1,62 @@
+{
+  "name": "socialelite-demo-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-03-10",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "fetch_redirect_error"
+  ],
+  "vars": {
+    "MCP_RESOURCE": "https://mcp.example.invalid/mcp",
+    "ENABLE_INSTAGRAM_SCHEDULING": "false",
+    "ENABLE_DIRECT_MEDIA_UPLOAD": "false"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "OAUTH_KV",
+      "id": "REPLACE_WITH_NEW_KV_NAMESPACE_ID"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  },
+  "dev": {
+    "port": 8788
+  },
+  "secrets": {
+    "required": [
+      "GITHUB_CLIENT_ID",
+      "GITHUB_CLIENT_SECRET",
+      "COOKIE_ENCRYPTION_KEY",
+      "API_AUTH_KEY"
+    ]
+  },
+  "services": [
+    {
+      "binding": "INSTAGRAM_BRIDGE",
+      "service": "socialelite-demo-bridge"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "PUBLISH_LEDGER",
+        "class_name": "SocialElitePublishLedger"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "socialelite-publish-v34",
+      "new_sqlite_classes": [
+        "SocialElitePublishLedger"
+      ]
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA_BUCKET",
+      "bucket_name": "replace-with-new-private-media-bucket"
+    }
+  ]
+}

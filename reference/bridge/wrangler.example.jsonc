@@ -1,0 +1,13 @@
+{
+  "name": "socialelite-demo-bridge",
+  "main": "worker.js",
+  "compatibility_date": "2025-03-10",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "fetch_redirect_error"
+  ],
+  "vars": {
+    "ENABLE_INSTAGRAM_REPLIES": "false",
+    "ENABLE_INSTAGRAM_PUBLISHING": "false"
+  }
+}

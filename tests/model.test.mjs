@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {makeDemo} from '../demo/model.mjs';
+const now=Date.parse('2030-01-01T00:00:00.000Z');
+const at=new Date(now+60*60_000).toISOString();
+const setup=()=>{const d=makeDemo({key:'synthetic-test-only-key',now:()=>now});const draft=d.saveDraft({caption:'Sample',media:['https://media.example.invalid/sample.jpg']});return [d,draft];};
+test('synthetic profile only',()=>assert.equal(setup()[0].profile().synthetic,true));
+test('draft is immutable from caller',()=>{const [d,x]=setup();x.caption='changed';assert.equal(d.saveDraft({caption:'Sample',media:['https://media.example.invalid/sample.jpg']}).caption,'Sample');});
+test('reject arbitrary media origin',()=>assert.throws(()=>setup()[0].saveDraft({caption:'x',media:['https://other.example.invalid/a.jpg']})));
+test('wrong approval fails',()=>{const [d,x]=setup();assert.throws(()=>d.schedule({id:x.id,at,code:'0'.repeat(64)}));assert.equal(d.calendar().length,0);});
+test('approval bound to exact time',()=>{const [d,x]=setup();assert.throws(()=>d.schedule({id:x.id,at:new Date(now+61*60_000).toISOString(),code:d.codeFor(x.id,at)}));});
+test('minimum lead enforced',()=>{const [d,x]=setup();const early=new Date(now+44*60_000).toISOString();assert.throws(()=>d.schedule({id:x.id,at:early,code:d.codeFor(x.id,early)}));});
+test('maximum lead enforced',()=>{const [d,x]=setup();const late=new Date(now+31*24*60*60_000).toISOString();assert.throws(()=>d.schedule({id:x.id,at:late,code:d.codeFor(x.id,late)}));});
+test('schedule once, show calendar and cancel',()=>{const [d,x]=setup();const args={id:x.id,at,code:d.codeFor(x.id,at)};assert.equal(d.schedule(args).phase,'scheduled');assert.throws(()=>d.schedule(args));assert.equal(d.calendar().length,1);assert.equal(d.cancel(x.id).phase,'cancelled');assert.throws(()=>d.schedule(args));});

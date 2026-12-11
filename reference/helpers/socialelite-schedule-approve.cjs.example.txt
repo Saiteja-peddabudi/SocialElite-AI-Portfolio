@@ -1,0 +1,10 @@
+// Reference only; not executable. Review and configure independently.
+// Generates a schedule-specific HMAC locally. No network calls or saved credentials.
+const crypto=require('node:crypto'),readline=require('node:readline'),{Writable}=require('node:stream');
+const id=process.argv[2],ist=process.argv[3];const MINUTE=60000;
+const at=typeof ist==='string'&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(ist)?Date.parse(ist.replace(' ','T')+':00+05:30'):NaN;
+if(!id||!/^[a-f0-9]{64}$/.test(id)||!Number.isFinite(at)||new Date(at+330*MINUTE).toISOString().slice(0,16).replace('T',' ')!==ist||at-Date.now()<45*MINUTE||at-Date.now()>30*24*60*MINUTE){console.error('Usage: node socialelite-schedule-approve.cjs DRAFT_ID "YYYY-MM-DD HH:mm" (IST, 45 minutes to 30 days ahead)');process.exit(1);}
+if(!process.stdin.isTTY){console.error('Use an interactive Command Prompt.');process.exit(1);}
+let muted=false;const out=new Writable({write(chunk,enc,cb){if(!muted)process.stdout.write(chunk);cb();}});const rl=readline.createInterface({input:process.stdin,output:out,terminal:true});rl.on('SIGINT',()=>{rl.close();process.exit(1);});
+console.log('Authorize ONE scheduled Instagram publication for @example_account\nDraft ID: '+id+'\nPublish at: '+ist+' IST\nUTC: '+new Date(at).toISOString()+'\nReview exact media, order and caption in ChatGPT first. Once scheduled, this may publish automatically even with your PC off.');
+rl.question('Type SCHEDULE to approve this exact draft and time: ',a=>{if(a!=='SCHEDULE'){rl.close();console.log('Cancelled.');return;}process.stdout.write('Enter existing API_AUTH_KEY (hidden): ');muted=true;rl.question('',key=>{muted=false;rl.close();process.stdout.write('\n');if(!key){console.error('No key entered.');return;}console.log('Schedule approval code (share ONLY this code in ChatGPT):\n'+crypto.createHmac('sha256',key).update('SocialElite schedule v3.5:'+id+':'+new Date(at).toISOString()).digest('hex'));});});
